@@ -1,0 +1,382 @@
+{
+  "_說明": "每台電腦要裝的東西，一樣一筆。安裝（mnt-setup 第一節）和檢查（mnt-setup 第二節）都讀這份，由 tools/machine/toolkit.py 執行；MCP 由 tools/machine/agent-defaults.py 寫進 Claude／Codex 的設定。要加新東西就加一筆，欄位說明見 knowledge/README.md。",
+  "components": [
+    {
+      "id": "git",
+      "name": "Git",
+      "group": "base",
+      "required": true,
+      "why": "下載、每天更新技能包",
+      "check": {
+        "type": "command",
+        "cmd": [
+          "git",
+          "--version"
+        ],
+        "expect": "git version"
+      },
+      "install": {
+        "windows": [
+          "winget install --id Git.Git -e --accept-source-agreements --accept-package-agreements"
+        ],
+        "mac": [
+          "xcode-select --install"
+        ]
+      },
+      "manual": "https://git-scm.com/downloads",
+      "restart_after_install": true
+    },
+    {
+      "id": "python",
+      "name": "Python 3",
+      "group": "base",
+      "required": true,
+      "why": "回報小工具 mnt、設定工具、語音轉文字、Word／Excel 處理",
+      "check": {
+        "type": "python"
+      },
+      "install": {
+        "windows": [
+          "winget install --id Python.Python.3.12 -e --accept-source-agreements --accept-package-agreements"
+        ],
+        "mac": [
+          "xcode-select --install"
+        ]
+      },
+      "manual": "https://www.python.org/downloads/（Windows 安裝時要勾 Add python.exe to PATH）",
+      "restart_after_install": true
+    },
+    {
+      "id": "node",
+      "name": "Node.js",
+      "group": "base",
+      "required": true,
+      "why": "兩個瀏覽器工具（MCP）都靠它執行",
+      "check": {
+        "type": "command",
+        "cmd": [
+          "node",
+          "--version"
+        ],
+        "expect": "v",
+        "min_major": 20
+      },
+      "install": {
+        "windows": [
+          "winget install --id OpenJS.NodeJS.LTS -e --accept-source-agreements --accept-package-agreements"
+        ],
+        "mac": [
+          "brew install node"
+        ]
+      },
+      "manual": "https://nodejs.org/（選 LTS 版）",
+      "restart_after_install": true
+    },
+    {
+      "id": "chrome",
+      "name": "Google Chrome",
+      "group": "base",
+      "required": true,
+      "why": "兩個瀏覽器工具都控制 Chrome；chrome-devtools 要 144 版以上（太舊會被標成要更新）",
+      "check": {
+        "type": "file",
+        "paths": {
+          "windows": [
+            "%ProgramFiles%\\Google\\Chrome\\Application\\chrome.exe",
+            "%ProgramFiles(x86)%\\Google\\Chrome\\Application\\chrome.exe",
+            "%LOCALAPPDATA%\\Google\\Chrome\\Application\\chrome.exe"
+          ],
+          "mac": [
+            "/Applications/Google Chrome.app",
+            "~/Applications/Google Chrome.app"
+          ]
+        },
+        "min_major": 144
+      },
+      "install": {
+        "windows": [
+          "winget upgrade --id Google.Chrome -e --accept-source-agreements --accept-package-agreements || winget install --id Google.Chrome -e --accept-source-agreements --accept-package-agreements"
+        ],
+        "mac": [
+          "brew install --cask google-chrome"
+        ]
+      },
+      "manual": "https://www.google.com/chrome/（已經裝了但太舊：打開 Chrome → 右上角 ⋮ → 說明 → 關於 Google Chrome，會自動更新，按「重新啟動」）"
+    },
+    {
+      "id": "mcp-chrome-devtools",
+      "name": "瀏覽器工具：chrome-devtools（平常的 Chrome）",
+      "group": "mcp",
+      "required": true,
+      "why": "連上使用者平常開著的 Chrome，已登入的網站（Gmail、政府系統）都能操作；每次連線 Chrome 會跳視窗請使用者允許",
+      "needs": [
+        "node",
+        "chrome"
+      ],
+      "mcp": {
+        "name": "chrome-devtools",
+        "package": "chrome-devtools-mcp@latest",
+        "args": [],
+        "auto_connect_flag": "--autoConnect"
+      },
+      "after_install": "請使用者在平常用的 Chrome 打開 chrome://inspect/#remote-debugging 開啟遠端偵錯；AI 第一次連線時 Chrome 會跳視窗，按「允許」",
+      "manual": "https://github.com/ChromeDevTools/chrome-devtools-mcp",
+      "say": "「幫我到 Gmail 找雇主 A 上週寄的信，把附件存到桌面的雇主A資料夾」"
+    },
+    {
+      "id": "mcp-playwright",
+      "name": "瀏覽器工具：Playwright（獨立的瀏覽器）",
+      "group": "mcp",
+      "required": true,
+      "why": "開一個跟平常帳號分開的瀏覽器：填表、截圖、把網頁存成 PDF、反覆測試同一個網頁流程；不會動到使用者平常的 Chrome",
+      "needs": [
+        "node",
+        "chrome"
+      ],
+      "mcp": {
+        "name": "playwright",
+        "package": "@playwright/mcp@latest",
+        "args": []
+      },
+      "manual": "https://github.com/microsoft/playwright-mcp",
+      "say": "「把這個網頁存成 PDF」「幫我截這個網站的畫面」"
+    },
+    {
+      "id": "py-office",
+      "name": "Word／Excel 處理（python-docx、openpyxl）",
+      "group": "python",
+      "required": true,
+      "why": "讀寫 Word、Excel：產會議紀錄、更新待辦清單、檢查名冊",
+      "needs": [
+        "python"
+      ],
+      "check": {
+        "type": "pip",
+        "imports": [
+          "docx",
+          "openpyxl"
+        ]
+      },
+      "install": {
+        "all": [
+          "{python} -m pip install --user --upgrade python-docx openpyxl"
+        ]
+      },
+      "say": "「把這份名冊裡沒填護照效期的人標黃，另存一份」"
+    },
+    {
+      "id": "py-whisper",
+      "name": "語音轉文字（faster-whisper、簡轉繁 OpenCC）",
+      "group": "python",
+      "required": true,
+      "why": "錄音在自己電腦上轉成逐字稿，音檔不上傳；轉出來是簡體時用 OpenCC 轉成繁體",
+      "needs": [
+        "python"
+      ],
+      "check": {
+        "type": "python_code",
+        "code": "import faster_whisper, opencc, av, sys; sys.exit(0 if int(av.__version__.split('.')[0]) < 19 else 1)"
+      },
+      "install": {
+        "all": [
+          "{python} -m pip install --user --upgrade faster-whisper \"av<19\" opencc-python-reimplemented"
+        ]
+      },
+      "say": "「把這段會議錄音轉成逐字稿和會議紀錄」",
+      "_注意": "av（PyAV）19 拿掉了 av.open() 的 metadata_errors 參數，faster-whisper 1.2.1 還在用，轉語音會 TypeError（blue 2026-10-15 回報 #4）。faster-whisper 修好之前鎖在 av<19；檢查也看版本，裝到 19 的會被標成要重裝"
+    },
+    {
+      "id": "whisper-model",
+      "name": "語音模型（small，約 500MB）",
+      "group": "python",
+      "required": true,
+      "why": "先下載好，現場第一次轉文字才不會等好幾分鐘",
+      "needs": [
+        "py-whisper"
+      ],
+      "check": {
+        "type": "python_code",
+        "code": "from huggingface_hub import try_to_load_from_cache as t; import sys; sys.exit(0 if isinstance(t('Systran/faster-whisper-small', 'model.bin'), str) else 1)"
+      },
+      "install": {
+        "all": [
+          "{python} -c \"from faster_whisper import WhisperModel; WhisperModel('small', device='cpu', compute_type='int8')\""
+        ]
+      },
+      "slow": "下載約 500MB，網路慢要幾分鐘",
+      "progress_dir": "~/.cache/huggingface/hub/models--Systran--faster-whisper-small"
+    },
+    {
+      "id": "py-pdf",
+      "name": "PDF 處理（pypdf、pdfplumber）",
+      "group": "python",
+      "required": true,
+      "why": "合併、拆開 PDF；把 PDF 裡的表格抽成 Excel（勞動部函文、雇主給的名冊）",
+      "needs": [
+        "python"
+      ],
+      "check": {
+        "type": "pip",
+        "imports": [
+          "pypdf",
+          "pdfplumber"
+        ]
+      },
+      "install": {
+        "all": [
+          "{python} -m pip install --user --upgrade pypdf pdfplumber"
+        ]
+      },
+      "say": "「把這份 PDF 裡的表格轉成 Excel」「把這 5 份 PDF 合成一份」"
+    },
+    {
+      "id": "py-ocr",
+      "name": "掃描檔文字辨識（RapidOCR）",
+      "group": "python",
+      "required": true,
+      "why": "在自己電腦上讀掃描的護照、居留證、健檢報告，不上傳。認得中英文和拉丁字母；結果可能錯字、吃掉空格，要跟名冊比對過再用",
+      "needs": [
+        "python"
+      ],
+      "check": {
+        "type": "pip",
+        "imports": [
+          "rapidocr_onnxruntime"
+        ]
+      },
+      "install": {
+        "all": [
+          "{python} -m pip install --user --upgrade rapidocr_onnxruntime"
+        ]
+      },
+      "slow": "連同相依套件約 100MB",
+      "say": "「讀這幾張護照掃描檔，把姓名和護照號碼整理成表格」"
+    },
+    {
+      "id": "py-markitdown",
+      "name": "文件轉文字（MarkItDown）",
+      "group": "python",
+      "required": true,
+      "why": "一次把 Word、Excel、PPT、PDF 轉成 AI 好讀的文字，不用每種格式寫一種讀法（要 Python 3.10 以上）",
+      "needs": [
+        "python"
+      ],
+      "check": {
+        "type": "pip",
+        "imports": [
+          "markitdown"
+        ]
+      },
+      "install": {
+        "all": [
+          "{python} -m pip install --user --upgrade \"markitdown[docx,xlsx,pptx,pdf]\""
+        ]
+      },
+      "say": "「看一下這個資料夾裡的文件，跟我說每份在講什麼」"
+    },
+    {
+      "id": "py-image",
+      "name": "圖片處理（Pillow、iPhone 照片格式）",
+      "group": "python",
+      "required": true,
+      "why": "iPhone 拍的證件照（HEIC）轉 JPG、壓縮、轉正、裁切",
+      "needs": [
+        "python"
+      ],
+      "check": {
+        "type": "pip",
+        "imports": [
+          "PIL",
+          "pillow_heif"
+        ]
+      },
+      "install": {
+        "all": [
+          "{python} -m pip install --user --upgrade pillow pillow-heif"
+        ]
+      },
+      "say": "「把這些 iPhone 拍的證件照轉成 JPG、轉正」"
+    },
+    {
+      "id": "ffmpeg",
+      "name": "影音轉檔（ffmpeg）",
+      "group": "base",
+      "required": false,
+      "why": "LINE 語音訊息、手機錄的影片轉成語音工具讀得了的格式",
+      "check": {
+        "type": "command",
+        "cmd": [
+          "ffmpeg",
+          "-version"
+        ],
+        "expect": "ffmpeg version"
+      },
+      "install": {
+        "windows": [
+          "winget install --id Gyan.FFmpeg -e --accept-source-agreements --accept-package-agreements"
+        ],
+        "mac": [
+          "brew install ffmpeg"
+        ]
+      },
+      "manual": "https://ffmpeg.org/download.html",
+      "restart_after_install": true,
+      "say": "「把這則 LINE 語音訊息轉成文字」"
+    },
+    {
+      "id": "7zip",
+      "name": "壓縮檔（7-Zip）",
+      "group": "base",
+      "required": false,
+      "platforms": [
+        "windows"
+      ],
+      "why": "打開雇主或政府寄來的 RAR、7z 壓縮檔（Windows 內建打不開；Mac 不需要）",
+      "check": {
+        "type": "file",
+        "paths": {
+          "windows": [
+            "%ProgramFiles%\\7-Zip\\7z.exe",
+            "%ProgramFiles(x86)%\\7-Zip\\7z.exe"
+          ]
+        }
+      },
+      "install": {
+        "windows": [
+          "winget install --id 7zip.7zip -e --accept-source-agreements --accept-package-agreements"
+        ]
+      },
+      "manual": "https://www.7-zip.org/",
+      "say": "「幫我解開這個 RAR 檔」"
+    },
+    {
+      "id": "libreoffice",
+      "name": "舊版 Office 轉檔（LibreOffice）",
+      "group": "base",
+      "required": false,
+      "why": "舊的 .doc、.xls 轉新格式或轉 PDF；檔案很大（約 350MB），真的遇到再裝",
+      "check": {
+        "type": "file",
+        "paths": {
+          "windows": [
+            "%ProgramFiles%\\LibreOffice\\program\\soffice.exe"
+          ],
+          "mac": [
+            "/Applications/LibreOffice.app"
+          ]
+        }
+      },
+      "install": {
+        "windows": [
+          "winget install --id TheDocumentFoundation.LibreOffice -e --accept-source-agreements --accept-package-agreements"
+        ],
+        "mac": [
+          "brew install --cask libreoffice"
+        ]
+      },
+      "manual": "https://www.libreoffice.org/download/",
+      "slow": "約 350MB",
+      "say": "「把這份舊的 .doc 轉成 PDF」"
+    }
+  ]
+}

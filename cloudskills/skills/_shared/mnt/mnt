@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+# mnt 的外殼：找一個真的能跑的 Python 3，再交給 mnt.py。
+# Windows 的指令可能是 python、py -3 或 python3，而且微軟商店會放一個假的 python3
+# （which 找得到、執行卻什麼都不印），所以一律看 --version 有沒有真的印出 "Python 3"。
+DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+
+for cand in "python3" "python" "py -3"; do
+  if $cand --version 2>&1 | grep -q '^Python 3'; then
+    PY_SCRIPT="$DIR/mnt.py"
+    # Windows 原生的 Python 看不懂 /c/Users/... 這種路徑，要先轉成 C:/Users/...
+    command -v cygpath >/dev/null 2>&1 && PY_SCRIPT="$(cygpath -m "$PY_SCRIPT")"
+    exec $cand "$PY_SCRIPT" "$@"
+  fi
+done
+
+echo '{"ok": false, "error": "找不到 Python 3，請先安裝"}'
+exit 2
