@@ -30,14 +30,14 @@ description: 提醒技能的傳訊息那一段。照 nudge-scan 產出的發送�
 2. 工具回報成功：記一筆。
 
    ```bash
-   D="$HOME/.agents/skills"; [ -d "$D/nudge-send" ] || D="$HOME/.claude/skills"
+   D="$HOME/.agents/skills"; [ -d "$D/nudge-send" ] || D="$HOME/.codex/skills"; [ -d "$D/nudge-send" ] || D="$HOME/.claude/skills"
    python3 "$D/nudge-send/scripts/log.py" sent --id "<對話編號>" --title "<標題>" --mode wake
    ```
 
    Windows 的 PowerShell：
 
    ```powershell
-   $D="$env:USERPROFILE\.agents\skills"; if(!(Test-Path "$D\nudge-send")){$D="$env:USERPROFILE\.claude\skills"}
+   $D="$env:USERPROFILE\.agents\skills"; if(!(Test-Path "$D\nudge-send")){$D="$env:USERPROFILE\.codex\skills"}; if(!(Test-Path "$D\nudge-send")){$D="$env:USERPROFILE\.claude\skills"}
    py -3 "$D\nudge-send\scripts\log.py" sent --id "<對話編號>" --title "<標題>" --mode wake
    ```
 

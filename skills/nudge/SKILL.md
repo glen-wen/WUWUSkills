@@ -13,7 +13,7 @@ description: 提醒停滯任務的總控。排程用 `$nudge` 叫它，每次掃
 - `nudge-scan`：看對話清單，照規則挑出該提醒的，產出發送清單。規則檔也歸它管。
 - `nudge-send`：照清單傳訊息，記下傳了誰。傳不出去時改成整理一份「今天該回去看的事」。
 
-「呼叫子技能」的意思是打開那支技能的 `SKILL.md` 照著做，做完回到這裡。子技能裝在 `~/.agents/skills/<名稱>/`（Codex）或 `~/.claude/skills/<名稱>/`（Claude）。
+「呼叫子技能」的意思是打開那支技能的 `SKILL.md` 照著做，做完回到這裡。子技能和這支裝在同一個地方，通常是 `~/.agents/skills/<名稱>/`（Codex），也可能在 `~/.codex/skills/`，Claude 是 `~/.claude/skills/`。三個都找不到就停下來，照 `mnt-report` 回報。
 
 ## 這台電腦上的檔案
 
@@ -50,14 +50,14 @@ description: 提醒停滯任務的總控。排程用 `$nudge` 叫它，每次掃
 4. **留一行紀錄**：
 
    ```bash
-   D="$HOME/.agents/skills"; [ -d "$D/nudge-send" ] || D="$HOME/.claude/skills"
+   D="$HOME/.agents/skills"; [ -d "$D/nudge-send" ] || D="$HOME/.codex/skills"; [ -d "$D/nudge-send" ] || D="$HOME/.claude/skills"
    python3 "$D/nudge-send/scripts/log.py" run --listed <清單上幾個> --sent <實際傳出幾個> --mode <wake 或 list> --note "<有狀況才寫>"
    ```
 
    Windows 的 PowerShell：
 
    ```powershell
-   $D="$env:USERPROFILE\.agents\skills"; if(!(Test-Path "$D\nudge-send")){$D="$env:USERPROFILE\.claude\skills"}
+   $D="$env:USERPROFILE\.agents\skills"; if(!(Test-Path "$D\nudge-send")){$D="$env:USERPROFILE\.codex\skills"}; if(!(Test-Path "$D\nudge-send")){$D="$env:USERPROFILE\.claude\skills"}
    py -3 "$D\nudge-send\scripts\log.py" run --listed <幾個> --sent <幾個> --mode <wake 或 list>
    ```
 

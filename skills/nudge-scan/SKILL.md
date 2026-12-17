@@ -42,14 +42,14 @@ description: 提醒技能的整理清單那一段。看本機每個對話的標�
 ### 2. 算出候選
 
 ```bash
-D="$HOME/.agents/skills"; [ -d "$D/nudge-scan" ] || D="$HOME/.claude/skills"
+D="$HOME/.agents/skills"; [ -d "$D/nudge-scan" ] || D="$HOME/.codex/skills"; [ -d "$D/nudge-scan" ] || D="$HOME/.claude/skills"
 python3 "$D/nudge-scan/scripts/candidates.py" --index "<環境檔記的索引檔路徑>"
 ```
 
 Windows 的 PowerShell：
 
 ```powershell
-$D="$env:USERPROFILE\.agents\skills"; if(!(Test-Path "$D\nudge-scan")){$D="$env:USERPROFILE\.claude\skills"}
+$D="$env:USERPROFILE\.agents\skills"; if(!(Test-Path "$D\nudge-scan")){$D="$env:USERPROFILE\.codex\skills"}; if(!(Test-Path "$D\nudge-scan")){$D="$env:USERPROFILE\.claude\skills"}
 py -3 "$D\nudge-scan\scripts\candidates.py" --index "<索引檔路徑>"
 ```
 
