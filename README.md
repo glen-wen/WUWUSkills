@@ -89,5 +89,6 @@ WUWU 專屬。觸發詞直接寫在每支技能的說明裡，要加新的就改
 | `strategies/` | 策略庫，一個策略一個檔，`web-strategy` 讀整個資料夾 | 加一個檔，照 `strategies/README.md` 的格式 |
 | `styles/` | 風格庫，一個風格一個檔，`web-style` 讀整個資料夾 | 加一個檔，照 `styles/README.md` 的格式 |
 | `shot/shot.py` | 截圖腳本：桌機和手機各截整頁和第一屏 | |
+| `measure/measure.py` | 量網頁的正文字數、段落、圖數、同一頁重複用的圖 | |
 | `cue/send.md` | 口頭禪紀錄怎麼送 | |
 | `cue/user_lines.py` | 從 Codex 和 Claude 的對話紀錄列出使用者打的話，`cue-learn` 用 | |
