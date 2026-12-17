@@ -4,4 +4,4 @@
 
 只有維護者能改。同事的 AI 發現同樣的問題反覆發生時，會問同事要不要整理成公司知識，整理好寄給維護者；維護者用 CloudSkills 的 `tools/admin/reports.py save <編號> <這個 repo>` 存進來，審過再推。
 
-檔名用英文小寫和連字號（例如 `passport-expiry.md`），標題用中文。不要放真實的客戶、移工個資。
+檔名用英文小寫和連字號（例如 `passport-expiry.md`），標題用中文。不要放真實的客戶個資。
