@@ -14,6 +14,7 @@
 
     mnt request   --file 需求.json     # 技能需求（mnt-newskill）：{"title", "name", "body"（SOP）, "skill_md", "notes"（試跑結果）}
     mnt knowledge --file 知識.json     # 公司知識建議（mnt-knowledge）：{"title", "name"（檔名）, "body"（知識草稿）, "notes"（發生紀錄）}
+    mnt cue       --file 紀錄.json     # 口頭禪紀錄（公司自己的 cue-* 技能用，不寄信）：{"type"（rethink／explain／note／candidate）, "quote"（原話）, "situation"（情境）, "target"（對象）, "judgement"（判斷）}
 
     經驗紀錄（只存在這台電腦的 lessons.json，不上傳；mnt-knowledge 用）：
     mnt lesson add <<'EOF'             # {"topic": "主題", "problem": "發生什麼", "fix": "正確做法", "skill": "..."}
@@ -59,13 +60,33 @@ TIMEOUT = 10
 
 # mnt 的指令 → 平台上的回報種類。全部送到 /reports，用 kind 分；每種要哪些欄位定義在平台的 platform/src/kinds.json
 # 加新種類：平台的 kinds.json 加一段，這裡加一行
-KINDS = {"report": "error", "complain": "complaint", "request": "skill", "knowledge": "knowledge"}
+KINDS = {"report": "error", "complain": "complaint", "request": "skill", "knowledge": "knowledge", "cue": "cue"}
+
+
+def _mrz_label(m):
+    """MRZ 候選：有 << 填充字，或夠長又有夠多數字，才當成 MRZ。
+
+    單純「一長串大寫英數」可能是雜湊或常數，不要誤遮。
+    mask.ts 有同一個判斷，改這裡要一起改那邊。
+    """
+    chunk = m.group(0)
+    if "<<" in chunk:
+        return "[MRZ]"
+    if len(chunk) >= 36 and sum(c.isdigit() for c in chunk) >= 6:
+        return "[MRZ]"
+    return chunk
+
 
 # 跟 platform/src/mask.ts 同一份規則，改一邊要改另一邊；共用測試在 tests/mask_cases.json
+# 依序套用：MRZ 一定要排最前面，否則後面的規則會先咬掉它的片段，整行就拼不回來。
 MASK_RULES = [
+    # 護照資料頁下方的 MRZ，一行 44 字。裡面有護照號、生日、效期，有些國家還放身分證號
+    (re.compile(r"(?<![A-Z0-9<])[A-Z0-9<]{30,44}(?![A-Z0-9<])"), _mrz_label),
     (re.compile(r"(?<![A-Za-z0-9])[A-Z][12]\d{8}(?!\d)"), "[身分證]"),
     (re.compile(r"(?<![A-Za-z0-9])[A-Z][89A-D]\d{8}(?!\d)"), "[居留證]"),
     (re.compile(r"(?<![A-Za-z0-9])[A-Z]{1,2}\d{6,8}[A-Z]?(?![A-Za-z0-9])"), "[護照]"),
+    # 字母數字交錯的證號，例如 L898902C3。上一條結尾再接數字就接不住
+    (re.compile(r"(?<![A-Za-z0-9])[A-Z]{1,2}\d{5,8}[A-Z]\d{0,2}(?![A-Za-z0-9])"), "[護照]"),
     (re.compile(r"(?<!\d)09\d{2}[- ]?\d{3}[- ]?\d{3}(?!\d)"), "[電話]"),
     (re.compile(r"\+\d{2,3}[- ]?\d{1,4}[- ]?\d{3,4}[- ]?\d{3,4}(?!\d)"), "[電話]"),
 ]
